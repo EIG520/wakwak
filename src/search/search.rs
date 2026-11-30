@@ -403,8 +403,7 @@ fn search<Node: NodeType>(
         so high that even a pessimistic estimate is still above beta, we can
         be reasonably confident that a further search will also fail high.
         */
-        if depth <= 8
-            && estimated_score - Params::rfp_margin(depth, corr, improving) >= beta
+        if estimated_score - Params::rfp_margin(depth, corr, improving) >= beta
             && !estimated_score.is_win()
             && !beta.is_loss()
         {
