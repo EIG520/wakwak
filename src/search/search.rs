@@ -1009,7 +1009,7 @@ fn qsearch<Node: NodeType>(
         }
 
         // Late Duck Pruning (LDP)
-        if move_counts[src][dest] >= 2 {
+        if move_counts[src][dest] >= 1 + thread.history.duck_count(pos.board(), mv) as u8 {
             continue;
         }
 
