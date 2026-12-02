@@ -184,7 +184,8 @@ params! {
     dcp_threshold_imp_scale: i32 => 1040;
     dcp_threshold_base:      i32 => 4132;
     dcp_threshold_scale:     i32 => 2076;
-    dcp_threshold_pv_offset: i32 => 2048;
+    dcp_threshold_pv_offset: i32 => 1024;
+    dcp_threshold_pv_scale_offset:  i32 => 512;
     dcp_history_offset:      i32 => -3844;
     dcp_history_div:         i32 => 3973;
     dcp_history_min:         i32 => -2211;
@@ -469,6 +470,7 @@ impl Params {
         );
 
         threshold += Params::dcp_threshold_pv_offset() * pv as i32;
+        threshold += depth * Params::dcp_threshold_pv_scale_offset() * pv as i32;
 
         threshold / 1024
     }
