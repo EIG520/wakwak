@@ -184,6 +184,7 @@ params! {
     dcp_threshold_imp_scale: i32 => 1040;
     dcp_threshold_base:      i32 => 4132;
     dcp_threshold_scale:     i32 => 2076;
+    dcp_threshold_pv_offset: i32 => 2048;
     dcp_history_offset:      i32 => -3844;
     dcp_history_div:         i32 => 3973;
     dcp_history_min:         i32 => -2211;
@@ -448,7 +449,7 @@ impl Params {
     }
 
     #[inline]
-    pub fn dcp_threshold(depth: i32, improving: bool, duck_history: i32) -> i32 {
+    pub fn dcp_threshold(depth: i32, improving: bool, pv: bool, duck_history: i32) -> i32 {
         let (base, scale) = if improving {
             (
                 Self::dcp_threshold_imp_base(),
@@ -466,6 +467,8 @@ impl Params {
             Params::dcp_history_min(),
             Params::dcp_history_max(),
         );
+
+        threshold += Params::dcp_threshold_pv_offset() * pv as i32;
 
         threshold / 1024
     }
