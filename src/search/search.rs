@@ -591,7 +591,6 @@ fn search<Node: NodeType>(
             that duck won't be much better, so we can skip the rest of them
             */
             if !king_attacked
-                && !Node::PV
                 && is_quiet
                 && duck_counts[duck] as i32
                     >= Params::dcp_threshold(
