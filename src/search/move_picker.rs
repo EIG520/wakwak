@@ -383,7 +383,8 @@ impl MovePicker {
 
             let score = (piece_score
                 + history.duck(board, mv) * Params::quiet_mp_duck_scale()
-                + history.quiet_duck(board, mv) * Params::quiet_mp_quiet_duck_scale())
+                + history.quiet_duck(board, mv) * Params::quiet_mp_quiet_duck_scale()
+                + history.duck_major(board, mv) * Params::quiet_mp_major_duck_scale())
                 / 1024
                 - Params::mp_quiet_neutral_malus() * is_neutral as i32;
             ScoredMove(mv, score)

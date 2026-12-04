@@ -3,6 +3,7 @@ pub mod cont_corr;
 pub mod corr;
 pub mod duck;
 pub mod duck_count;
+pub mod duck_hash;
 pub mod noisy;
 pub mod pawn;
 pub mod quiet;
@@ -17,6 +18,7 @@ pub use cont::*;
 pub use cont_corr::*;
 pub use corr::*;
 pub use duck::*;
+pub use duck_hash::*;
 pub use noisy::*;
 pub use pawn::*;
 pub use quiet::*;
@@ -28,6 +30,7 @@ pub const PAWN_CORR_SIZE: usize = 4096;
 pub const MINOR_CORR_SIZE: usize = 16384;
 pub const MAJOR_CORR_SIZE: usize = 16384;
 pub const NONPAWN_CORR_SIZE: usize = 16384;
+pub const MAJOR_DUCK_SIZE: usize = 2048;
 
 pub struct History {
     quiet: QuietHistory,
@@ -35,6 +38,7 @@ pub struct History {
     pawn: PawnHistory<PAWN_HIST_SIZE>,
     quiet_duck: QuietDuckHistory,
     duck: DuckHistory,
+    duck_major: DuckHashHistory<MAJOR_DUCK_SIZE>,
     duck_count: DuckCountHistory,
     cont_odd: ContHistory,
     cont_even: ContHistory,
@@ -180,6 +184,8 @@ impl History {
     #[inline]
     fn update_duck<const BONUS: bool>(&mut self, board: &Board, depth: i32, mv: Move) {
         self.duck.update::<BONUS>(board, depth, mv);
+        self.duck_major
+            .update::<BONUS>(board, board.major_hash(), depth, mv);
     }
 
     #[inline]
@@ -205,6 +211,11 @@ impl History {
     #[inline]
     pub fn quiet_duck(&self, board: &Board, mv: Move) -> i32 {
         self.quiet_duck.entry(board, mv)
+    }
+
+    #[inline]
+    pub fn duck_major(&self, board: &Board, mv: Move) -> i32 {
+        self.duck_major.entry(board, board.major_hash(), mv)
     }
 
     #[inline]

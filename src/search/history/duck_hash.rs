@@ -1,0 +1,39 @@
+use crate::board::Board;
+use crate::common::{Color, Move, Square};
+use crate::search::{MAX_HISTORY, Params, gravity};
+
+#[derive(Debug, Copy, Clone)]
+pub struct DuckHashEntry(pub i16);
+
+#[derive(Debug, Copy, Clone)]
+pub struct DuckHashHistory<const SIZE: usize> {
+    // Indexing: [stm][hash][duck_sq]
+    entries: [[[DuckHashEntry; Square::COUNT]; SIZE]; Color::COUNT],
+}
+
+impl<const SIZE: usize> DuckHashHistory<SIZE> {
+    #[inline]
+    pub fn entry(&self, board: &Board, hash: u64, mv: Move) -> i32 {
+        let duck = mv.duck();
+
+        self.entries[board.stm()][(hash % SIZE as u64) as usize][duck].0 as i32
+    }
+
+    #[inline]
+    pub fn entry_mut(&mut self, board: &Board, hash: u64, mv: Move) -> &mut i16 {
+        let duck = mv.duck();
+
+        &mut self.entries[board.stm()][(hash % SIZE as u64) as usize][duck].0
+    }
+
+    #[inline]
+    pub fn update<const BONUS: bool>(&mut self, board: &Board, hash: u64, depth: i32, mv: Move) {
+        let amount = if BONUS {
+            Params::duck_hash_bonus(depth)
+        } else {
+            Params::duck_hash_malus(depth)
+        };
+
+        gravity::<MAX_HISTORY, MAX_HISTORY>(self.entry_mut(board, hash, mv), amount);
+    }
+}
