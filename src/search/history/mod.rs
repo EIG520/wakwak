@@ -165,6 +165,9 @@ impl History {
         self.pawn.update::<BONUS>(board, depth, mv);
         self.quiet_duck.update::<BONUS>(board, depth, mv);
 
+        self.duck_major
+            .update::<BONUS>(board, board.major_hash(), depth, mv);
+
         let total_cont_score = self.cont1(board, indices, mv)
             + self.cont2(board, indices, mv)
             + self.cont4(board, indices, mv);
@@ -184,8 +187,6 @@ impl History {
     #[inline]
     fn update_duck<const BONUS: bool>(&mut self, board: &Board, depth: i32, mv: Move) {
         self.duck.update::<BONUS>(board, depth, mv);
-        self.duck_major
-            .update::<BONUS>(board, board.major_hash(), depth, mv);
     }
 
     #[inline]
