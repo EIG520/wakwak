@@ -373,7 +373,7 @@ fn search<Node: NodeType>(
         static_eval
     };
 
-    let improving = {
+    let mut improving = {
         let prev2 = ply.wrapping_sub(2);
         let prev4 = ply.wrapping_sub(4);
 
@@ -473,6 +473,8 @@ fn search<Node: NodeType>(
             }
         }
     }
+
+    improving |= static_eval >= beta;
 
     // Internal Iterative Deepening
     if !Node::ROOT
