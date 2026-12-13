@@ -472,6 +472,54 @@ fn search<Node: NodeType>(
                 }
             }
         }
+
+        let probcut_beta = beta + 250;
+        let expected_failhigh = match tt_entry {
+            Some(entry) => entry.score > probcut_beta,
+            None => false,
+        };
+
+        if depth >= 4 && !beta.is_mate() && expected_failhigh {
+            let r = 3;
+
+            thread.move_stack.push_ply();
+
+            let mut move_picker = MovePicker::new(
+                tt_move,
+                probcut_beta.0,
+                threats,
+                pos.board().neutral_ducks(),
+                true,
+                true,
+            );
+
+            move_picker.skip_quiets();
+            move_picker.skip_bad_noisies();
+
+            let cont_indices = ContIndices::new(pos);
+            while let Some(mv) = move_picker.next(pos, thread, cont_indices) {
+                pos.make_move(mv);
+
+                let score = -search::<NonPV>(
+                    pos,
+                    thread,
+                    shared,
+                    -probcut_beta,
+                    1 - probcut_beta,
+                    depth - r,
+                    ply + 1,
+                );
+
+                pos.unmake_move();
+
+                if score >= probcut_beta && !score.is_mate() {
+                    thread.move_stack.pop_ply();
+                    return score;
+                }
+            }
+
+            thread.move_stack.pop_ply();
+        }
     }
 
     // Internal Iterative Deepening
