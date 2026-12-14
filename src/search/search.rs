@@ -602,7 +602,7 @@ fn search<Node: NodeType>(
                 && duck_counts[duck] as i32
                     >= Params::dcp_threshold(
                         depth,
-                        improving,
+                        improving || static_eval >= beta,
                         duck_history,
                         thread.history.duck_count(pos.board(), mv),
                     )
