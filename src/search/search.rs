@@ -616,7 +616,7 @@ fn search<Node: NodeType>(
             get much better, so we can skip the rest of them.
             */
             if move_counts[src][dest]
-                >= Params::mcp_threshold(lmr_depth, is_quiet, improving, duck_history) as u8
+                >= Params::mcp_threshold(lmr_depth, is_quiet, improving || static_eval >= beta, duck_history) as u8
             {
                 continue;
             }
