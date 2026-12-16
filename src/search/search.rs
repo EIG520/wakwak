@@ -722,7 +722,7 @@ fn search<Node: NodeType>(
                 let lmr = if depth >= 3 && searched_moves > lmr_threshold && is_quiet {
                     let mut r = base_reduction;
                     r += Params::lmr_pv() * !Node::PV as i32;
-                    r += Params::lmr_imp() * !improving as i32;
+                    r += Params::lmr_imp() * !(improving || static_eval >= beta) as i32;
                     r += Params::lmr_exact() * (bound == Bound::Exact) as i32;
                     r += Params::lmr_duck_count()
                         * (duck_counts[duck] as i32
